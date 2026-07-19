@@ -1,0 +1,67 @@
+# =============================================================================
+# Integration continue
+# Auteur : Mohamed EL AARAJ
+#
+# Compile et teste le projet a chaque push et chaque pull request.
+# Le badge affiche dans le README reflete le resultat de ce workflow.
+# =============================================================================
+
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build:
+    name: Compilation et tests
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Recuperer le code
+        uses: actions/checkout@v4
+
+      - name: Installer le JDK 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+          # Met en cache le repertoire ~/.m2, ce qui evite de retelecharger
+          # toutes les dependances a chaque execution.
+          cache: maven
+
+      - name: Compiler et executer les tests
+        run: mvn -B clean verify
+
+      - name: Publier le rapport de tests
+        # always() garantit la publication meme si les tests echouent :
+        # c'est precisement dans ce cas que le rapport est utile.
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rapport-tests
+          path: target/surefire-reports/
+          retention-days: 7
+
+      - name: Archiver le JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: todo-list-api-jar
+          path: target/todo-list-api.jar
+          retention-days: 7
+
+  docker:
+    name: Verification de l'image Docker
+    runs-on: ubuntu-latest
+    # N'est execute que si la compilation a reussi : inutile de construire une
+    # image a partir d'un code qui ne compile pas.
+    needs: build
+
+    steps:
+      - name: Recuperer le code
+        uses: actions/checkout@v4
+
+      - name: Construire l'image
+        run: docker build -t todo-list-api:ci .

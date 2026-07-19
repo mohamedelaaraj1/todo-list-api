@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Todo List API — Demo | Mohamed EL AARAJ</title>
+<style>
+:root{--brand:#14919B;--brand-dark:#0F757D;--brand-light:#E6F4F5;--ink:#1A2B2D;--muted:#64777E;--bg:#F7FAFA;--card:#FFF;--border:#DCE6E7;--danger:#C4453D;--warn:#B8720A;--radius:10px}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
+.hidden{display:none!important}
+header{background:var(--brand);color:#fff;padding:1rem 1.5rem;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem}
+header h1{font-size:1.15rem;font-weight:600}
+header .sub{font-size:.8rem;opacity:.85}
+#userBar{display:flex;align-items:center;gap:.75rem;font-size:.85rem}
+.wrap{max-width:1000px;margin:0 auto;padding:1.5rem}
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:1.5rem;margin-bottom:1.25rem}
+h2{font-size:1rem;margin-bottom:1rem;font-weight:600}
+label{display:block;font-size:.8rem;font-weight:600;color:var(--muted);margin-bottom:.3rem}
+input,select,textarea{width:100%;padding:.55rem .7rem;border:1px solid var(--border);border-radius:6px;font-size:.9rem;font-family:inherit;background:#fff;color:var(--ink)}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--brand);outline-offset:-1px;border-color:var(--brand)}
+button{background:var(--brand);color:#fff;border:0;padding:.55rem 1.1rem;border-radius:6px;font-size:.88rem;font-weight:600;cursor:pointer;font-family:inherit}
+button:hover{background:var(--brand-dark)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.ghost{background:transparent;color:var(--brand);border:1px solid var(--border)}
+button.ghost:hover{background:var(--brand-light)}
+button.link{background:none;color:#fff;text-decoration:underline;padding:.2rem .4rem;font-weight:400}
+button.link:hover{background:rgba(255,255,255,.15)}
+.row{display:flex;gap:.75rem;flex-wrap:wrap}
+.row>*{flex:1;min-width:150px}
+.field{margin-bottom:.9rem}
+.tabs{display:flex;gap:.5rem;margin-bottom:1.25rem;border-bottom:1px solid var(--border)}
+.tabs button{background:none;color:var(--muted);border-bottom:2px solid transparent;border-radius:0;padding:.6rem 1rem}
+.tabs button:hover{background:var(--brand-light);color:var(--brand)}
+.tabs button.active{color:var(--brand);border-bottom-color:var(--brand)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:.75rem;margin-bottom:1.25rem}
+.stat{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:.9rem;text-align:center}
+.stat .n{font-size:1.6rem;font-weight:700;color:var(--brand)}
+.stat .l{font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin-top:.15rem}
+.task{background:var(--card);border:1px solid var(--border);border-left:3px solid var(--border);border-radius:var(--radius);padding:.9rem 1rem;margin-bottom:.6rem;display:flex;gap:.9rem;align-items:flex-start}
+.task.p-LOW{border-left-color:#8CA3A8}.task.p-MEDIUM{border-left-color:var(--brand)}
+.task.p-HIGH{border-left-color:var(--warn)}.task.p-URGENT{border-left-color:var(--danger)}
+.task.done .title{text-decoration:line-through;color:var(--muted)}
+.task input[type=checkbox]{width:18px;height:18px;flex:0 0 auto;margin-top:.15rem;cursor:pointer;accent-color:var(--brand)}
+.task .body{flex:1;min-width:0}
+.task .title{font-weight:600;font-size:.93rem;word-break:break-word}
+.task .desc{font-size:.83rem;color:var(--muted);margin-top:.2rem;word-break:break-word}
+.task .meta{display:flex;gap:.4rem;flex-wrap:wrap;margin-top:.5rem;align-items:center}
+.tag{font-size:.7rem;padding:.15rem .5rem;border-radius:20px;background:var(--brand-light);color:var(--brand-dark);font-weight:600}
+.tag.overdue{background:#FBE9E7;color:var(--danger)}
+.tag.status{background:#EDF1F2;color:var(--muted)}
+.del{background:none;color:var(--muted);font-size:1.2rem;line-height:1;padding:.2rem .45rem}
+.del:hover{background:#FBE9E7;color:var(--danger)}
+.cat-item{display:flex;align-items:center;gap:.6rem;padding:.55rem .7rem;border:1px solid var(--border);border-radius:6px;margin-bottom:.5rem}
+.dot{width:12px;height:12px;border-radius:50%;flex:0 0 auto}
+.cat-item .nm{flex:1;font-size:.9rem;font-weight:500}
+.cat-item .ct{font-size:.78rem;color:var(--muted)}
+.empty{text-align:center;color:var(--muted);padding:2.5rem 1rem;font-size:.9rem}
+.msg{padding:.65rem .85rem;border-radius:6px;font-size:.85rem;margin-bottom:.9rem}
+.msg.err{background:#FBE9E7;color:var(--danger);border:1px solid #F3C9C5}
+.msg.ok{background:var(--brand-light);color:var(--brand-dark);border:1px solid #B8DFE2}
+.pager{display:flex;justify-content:center;align-items:center;gap:1rem;margin-top:1rem;font-size:.85rem;color:var(--muted)}
+footer{text-align:center;padding:1.5rem;color:var(--muted);font-size:.82rem;border-top:1px solid var(--border);margin-top:1rem}
+footer a{color:var(--brand);text-decoration:none}
+footer a:hover{text-decoration:underline}
+.hint{font-size:.78rem;color:var(--muted);margin-top:.5rem}
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>Todo List API</h1>
+    <div class="sub">Spring Boot 3 · JWT · JPA — demonstration interactive</div>
+  </div>
+  <div id="userBar" class="hidden">
+    <span id="userLabel"></span>
+    <button class="link" onclick="logout()">Deconnexion</button>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <!-- ================= AUTHENTIFICATION ================= -->
+  <div id="authView">
+    <div class="card" style="max-width:430px;margin:2rem auto">
+      <div class="tabs">
+        <button id="tabLogin" class="active" onclick="switchAuth('login')">Connexion</button>
+        <button id="tabRegister" onclick="switchAuth('register')">Inscription</button>
+      </div>
+      <div id="authMsg"></div>
+
+      <div class="field" id="nameField" style="display:none">
+        <label for="rName">Nom affiche</label>
+        <input id="rName" placeholder="Mohamed EL AARAJ">
+      </div>
+      <div class="field">
+        <label for="aEmail">Email</label>
+        <input id="aEmail" type="email" placeholder="vous@example.com" autocomplete="username">
+      </div>
+      <div class="field">
+        <label for="aPass">Mot de passe</label>
+        <input id="aPass" type="password" placeholder="8 caracteres minimum" autocomplete="current-password">
+      </div>
+      <button id="authBtn" onclick="submitAuth()" style="width:100%">Se connecter</button>
+      <p class="hint">Le jeton JWT est conserve en memoire uniquement : il est perdu au rechargement de la page.</p>
+    </div>
+  </div>
+
+  <!-- ================= APPLICATION ================= -->
+  <div id="appView" class="hidden">
+
+    <div class="stats" id="stats"></div>
+
+    <div class="tabs">
+      <button id="tabTasks" class="active" onclick="switchTab('tasks')">Taches</button>
+      <button id="tabCats" onclick="switchTab('cats')">Categories</button>
+    </div>
+
+    <!-- ---------- Taches ---------- -->
+    <div id="tasksPane">
+      <div class="card">
+        <h2>Nouvelle tache</h2>
+        <div id="taskMsg"></div>
+        <div class="field">
+          <label for="tTitle">Titre</label>
+          <input id="tTitle" placeholder="Preparer la demonstration client" maxlength="200">
+        </div>
+        <div class="field">
+          <label for="tDesc">Description</label>
+          <textarea id="tDesc" rows="2" placeholder="Optionnel" maxlength="5000"></textarea>
+        </div>
+        <div class="row">
+          <div class="field">
+            <label for="tPriority">Priorite</label>
+            <select id="tPriority">
+              <option value="LOW">Basse</option>
+              <option value="MEDIUM" selected>Normale</option>
+              <option value="HIGH">Haute</option>
+              <option value="URGENT">Urgente</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="tDue">Echeance</label>
+            <input id="tDue" type="date">
+          </div>
+          <div class="field">
+            <label for="tCat">Categorie</label>
+            <select id="tCat"><option value="">Aucune</option></select>
+          </div>
+        </div>
+        <button onclick="createTask()">Ajouter la tache</button>
+      </div>
+
+      <div class="card">
+        <h2>Mes taches</h2>
+        <div class="row" style="margin-bottom:1rem">
+          <div>
+            <label for="fSearch">Recherche</label>
+            <input id="fSearch" placeholder="Titre ou description">
+          </div>
+          <div>
+            <label for="fStatus">Statut</label>
+            <select id="fStatus">
+              <option value="">Tous</option>
+              <option value="TODO">A faire</option>
+              <option value="IN_PROGRESS">En cours</option>
+              <option value="DONE">Terminees</option>
+            </select>
+          </div>
+          <div>
+            <label for="fPriority">Priorite</label>
+            <select id="fPriority">
+              <option value="">Toutes</option>
+              <option value="LOW">Basse</option>
+              <option value="MEDIUM">Normale</option>
+              <option value="HIGH">Haute</option>
+              <option value="URGENT">Urgente</option>
+            </select>
+          </div>
+          <div>
+            <label for="fCat">Categorie</label>
+            <select id="fCat"><option value="">Toutes</option></select>
+          </div>
+        </div>
+        <div id="taskList"><div class="empty">Chargement...</div></div>
+        <div class="pager hidden" id="pager">
+          <button class="ghost" onclick="changePage(-1)" id="prevBtn">Precedent</button>
+          <span id="pageInfo"></span>
+          <button class="ghost" onclick="changePage(1)" id="nextBtn">Suivant</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ---------- Categories ---------- -->
+    <div id="catsPane" class="hidden">
+      <div class="card">
+        <h2>Nouvelle categorie</h2>
+        <div id="catMsg"></div>
+        <div class="row">
+          <div class="field">
+            <label for="cName">Nom</label>
+            <input id="cName" placeholder="Travail" maxlength="60">
+          </div>
+          <div class="field" style="max-width:120px">
+            <label for="cColor">Couleur</label>
+            <input id="cColor" type="color" value="#14919B" style="height:38px;padding:.2rem">
+          </div>
+        </div>
+        <button onclick="createCategory()">Ajouter la categorie</button>
+      </div>
+      <div class="card">
+        <h2>Mes categories</h2>
+        <div id="catList"><div class="empty">Chargement...</div></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<footer>
+  <p><strong>Todo List API</strong> — Mohamed EL AARAJ</p>
+  <p style="margin-top:.35rem">
+    <a href="/swagger-ui.html">Documentation Swagger</a> ·
+    <a href="https://mohamedelaaraj.com">mohamedelaaraj.com</a> ·
+    <a href="https://github.com/mohamedelaaraj1">GitHub</a>
+  </p>
+</footer>
+
+<script>
+/* =====================================================================
+   Client de demonstration de l'API
+   Auteur : Mohamed EL AARAJ
+
+   Le jeton JWT est conserve dans une simple variable JavaScript, donc en
+   memoire. Il disparait au rechargement de la page.
+
+   Ce choix est volontaire pour une demonstration. En production, le stockage
+   du jeton est un arbitrage connu :
+     - localStorage : persiste, mais lisible par tout script injecte (XSS)
+     - cookie HttpOnly : inaccessible au JavaScript, donc protege du XSS,
+       mais expose au CSRF, ce qui impose un jeton anti-CSRF
+   ===================================================================== */
+
+let token = null;
+let currentUser = null;
+let authMode = 'login';
+let page = 0;
+let totalPages = 0;
+let categories = [];
+let searchTimer = null;
+
+const $ = id => document.getElementById(id);
+
+/**
+ * Affiche un message temporaire dans un conteneur donne.
+ */
+function showMsg(containerId, text, kind = 'err') {
+  $(containerId).innerHTML = `<div class="msg ${kind}">${escapeHtml(text)}</div>`;
+  setTimeout(() => { $(containerId).innerHTML = ''; }, 4500);
+}
+
+/**
+ * Echappe le HTML avant insertion dans le DOM.
+ *
+ * Indispensable : les titres et descriptions proviennent de l'utilisateur.
+ * Sans cet echappement, saisir <img src=x onerror=alert(1)> comme titre
+ * executerait du code arbitraire — une faille XSS stockee.
+ */
+function escapeHtml(str) {
+  if (str === null || str === undefined) return '';
+  const div = document.createElement('div');
+  div.textContent = String(str);
+  return div.innerHTML;
+}
+
+/**
+ * Appelle l'API en ajoutant automatiquement le jeton d'authentification.
+ */
+async function api(path, options = {}) {
+  const headers = { 'Content-Type': 'application/json', ...(options.headers || {}) };
+  if (token) headers['Authorization'] = 'Bearer ' + token;
+
+  const res = await fetch('/api' + path, { ...options, headers });
+
+  // 401 signifie jeton absent, invalide ou expire : on renvoie l'utilisateur
+  // vers l'ecran de connexion plutot que d'afficher une erreur incomprehensible.
+  if (res.status === 401 && token) {
+    logout();
+    throw new Error('Session expiree, merci de vous reconnecter');
+  }
+
+  if (res.status === 204) return null;
+
+  const body = await res.json().catch(() => ({}));
+
+  if (!res.ok) {
+    // L'API renvoie du ProblemDetail (RFC 7807) : le champ "detail" contient
+    // le message exploitable.
+    throw new Error(body.detail || body.title || 'Erreur ' + res.status);
+  }
+  return body;
+}
+
+/* ------------------------- Authentification ------------------------- */
+
+function switchAuth(mode) {
+  authMode = mode;
+  $('tabLogin').classList.toggle('active', mode === 'login');
+  $('tabRegister').classList.toggle('active', mode === 'register');
+  $('nameField').style.display = mode === 'register' ? 'block' : 'none';
+  $('authBtn').textContent = mode === 'login' ? 'Se connecter' : 'Creer mon compte';
+  $('aPass').autocomplete = mode === 'login' ? 'current-password' : 'new-password';
+  $('authMsg').innerHTML = '';
+}
+
+async function submitAuth() {
+  const email = $('aEmail').value.trim();
+  const password = $('aPass').value;
+  const displayName = $('rName').value.trim();
+
+  if (!email || !password) {
+    showMsg('authMsg', 'Email et mot de passe sont obligatoires');
+    return;
+  }
+  if (authMode === 'register' && !displayName) {
+    showMsg('authMsg', 'Le nom affiche est obligatoire');
+    return;
+  }
+
+  $('authBtn').disabled = true;
+  try {
+    const payload = authMode === 'login'
+      ? { email, password }
+      : { email, password, displayName };
+
+    const data = await api('/auth/' + authMode, {
+      method: 'POST',
+      body: JSON.stringify(payload)
+    });
+
+    token = data.token;
+    currentUser = data;
+
+    $('authView').classList.add('hidden');
+    $('appView').classList.remove('hidden');
+    $('userBar').classList.remove('hidden');
+    $('userLabel').textContent = data.displayName;
+
+    $('aPass').value = '';
+    await refreshAll();
+
+  } catch (e) {
+    showMsg('authMsg', e.message);
+  } finally {
+    $('authBtn').disabled = false;
+  }
+}
+
+function logout() {
+  token = null;
+  currentUser = null;
+  page = 0;
+  $('appView').classList.add('hidden');
+  $('userBar').classList.add('hidden');
+  $('authView').classList.remove('hidden');
+  $('aEmail').value = '';
+  $('aPass').value = '';
+  $('rName').value = '';
+  switchAuth('login');
+}
+
+/* ---------------------------- Navigation ---------------------------- */
+
+function switchTab(tab) {
+  const isTasks = tab === 'tasks';
+  $('tabTasks').classList.toggle('active', isTasks);
+  $('tabCats').classList.toggle('active', !isTasks);
+  $('tasksPane').classList.toggle('hidden', !isTasks);
+  $('catsPane').classList.toggle('hidden', isTasks);
+}
+
+async function refreshAll() {
+  await loadCategories();
+  await Promise.all([loadTasks(), loadStats()]);
+}
+
+/* --------------------------- Statistiques --------------------------- */
+
+async function loadStats() {
+  try {
+    const s = await api('/tasks/stats');
+    $('stats').innerHTML = `
+      <div class="stat"><div class="n">${s.total}</div><div class="l">Total</div></div>
+      <div class="stat"><div class="n">${s.todo}</div><div class="l">A faire</div></div>
+      <div class="stat"><div class="n">${s.inProgress}</div><div class="l">En cours</div></div>
+      <div class="stat"><div class="n">${s.done}</div><div class="l">Terminees</div></div>`;
+  } catch (e) {
+    $('stats').innerHTML = '';
+  }
+}
+
+/* ------------------------------ Taches ------------------------------ */
+
+async function loadTasks() {
+  const params = new URLSearchParams({ page, size: 10 });
+  const search = $('fSearch').value.trim();
+  const status = $('fStatus').value;
+  const priority = $('fPriority').value;
+  const categoryId = $('fCat').value;
+
+  if (search) params.set('search', search);
+  if (status) params.set('status', status);
+  if (priority) params.set('priority', priority);
+  if (categoryId) params.set('categoryId', categoryId);
+
+  try {
+    const data = await api('/tasks?' + params);
+    totalPages = data.totalPages;
+    renderTasks(data.content);
+    renderPager(data);
+  } catch (e) {
+    $('taskList').innerHTML = `<div class="empty">${escapeHtml(e.message)}</div>`;
+  }
+}
+
+function renderTasks(tasks) {
+  if (!tasks.length) {
+    $('taskList').innerHTML = '<div class="empty">Aucune tache ne correspond.</div>';
+    return;
+  }
+
+  const labels = { TODO: 'A faire', IN_PROGRESS: 'En cours', DONE: 'Terminee' };
+  const prio = { LOW: 'Basse', MEDIUM: 'Normale', HIGH: 'Haute', URGENT: 'Urgente' };
+
+  $('taskList').innerHTML = tasks.map(t => `
+    <div class="task p-${t.priority} ${t.status === 'DONE' ? 'done' : ''}">
+      <input type="checkbox" ${t.status === 'DONE' ? 'checked' : ''}
+             onchange="toggleTask(${t.id}, this.checked)"
+             aria-label="Marquer comme terminee">
+      <div class="body">
+        <div class="title">${escapeHtml(t.title)}</div>
+        ${t.description ? `<div class="desc">${escapeHtml(t.description)}</div>` : ''}
+        <div class="meta">
+          <span class="tag status">${labels[t.status]}</span>
+          <span class="tag status">${prio[t.priority]}</span>
+          ${t.categoryName ? `<span class="tag" style="background:${escapeHtml(t.categoryColor)}22;color:${escapeHtml(t.categoryColor)}">${escapeHtml(t.categoryName)}</span>` : ''}
+          ${t.dueDate ? `<span class="tag ${t.overdue ? 'overdue' : ''}">${t.overdue ? 'En retard : ' : ''}${escapeHtml(t.dueDate)}</span>` : ''}
+        </div>
+      </div>
+      <button class="del" onclick="deleteTask(${t.id})" title="Supprimer" aria-label="Supprimer">&times;</button>
+    </div>`).join('');
+}
+
+function renderPager(data) {
+  if (data.totalPages <= 1) {
+    $('pager').classList.add('hidden');
+    return;
+  }
+  $('pager').classList.remove('hidden');
+  $('pageInfo').textContent = `Page ${data.number + 1} sur ${data.totalPages} — ${data.totalElements} tache(s)`;
+  $('prevBtn').disabled = data.first;
+  $('nextBtn').disabled = data.last;
+}
+
+function changePage(delta) {
+  page = Math.max(0, Math.min(totalPages - 1, page + delta));
+  loadTasks();
+}
+
+async function createTask() {
+  const title = $('tTitle').value.trim();
+  if (!title) {
+    showMsg('taskMsg', 'Le titre est obligatoire');
+    return;
+  }
+
+  const body = {
+    title,
+    description: $('tDesc').value.trim() || null,
+    priority: $('tPriority').value,
+    dueDate: $('tDue').value || null,
+    categoryId: $('tCat').value ? Number($('tCat').value) : null
+  };
+
+  try {
+    await api('/tasks', { method: 'POST', body: JSON.stringify(body) });
+    $('tTitle').value = '';
+    $('tDesc').value = '';
+    $('tDue').value = '';
+    $('tCat').value = '';
+    $('tPriority').value = 'MEDIUM';
+    page = 0;
+    showMsg('taskMsg', 'Tache ajoutee', 'ok');
+    await Promise.all([loadTasks(), loadStats()]);
+  } catch (e) {
+    showMsg('taskMsg', e.message);
+  }
+}
+
+async function toggleTask(id, done) {
+  try {
+    await api(`/tasks/${id}/status`, {
+      method: 'PATCH',
+      body: JSON.stringify({ status: done ? 'DONE' : 'TODO' })
+    });
+    await Promise.all([loadTasks(), loadStats()]);
+  } catch (e) {
+    showMsg('taskMsg', e.message);
+    await loadTasks();
+  }
+}
+
+async function deleteTask(id) {
+  if (!confirm('Supprimer cette tache ?')) return;
+  try {
+    await api('/tasks/' + id, { method: 'DELETE' });
+    await Promise.all([loadTasks(), loadStats()]);
+  } catch (e) {
+    showMsg('taskMsg', e.message);
+  }
+}
+
+/* ---------------------------- Categories ---------------------------- */
+
+async function loadCategories() {
+  try {
+    categories = await api('/categories');
+    renderCategories();
+    fillCategorySelects();
+  } catch (e) {
+    $('catList').innerHTML = `<div class="empty">${escapeHtml(e.message)}</div>`;
+  }
+}
+
+function renderCategories() {
+  if (!categories.length) {
+    $('catList').innerHTML = '<div class="empty">Aucune categorie pour le moment.</div>';
+    return;
+  }
+  $('catList').innerHTML = categories.map(c => `
+    <div class="cat-item">
+      <span class="dot" style="background:${escapeHtml(c.color)}"></span>
+      <span class="nm">${escapeHtml(c.name)}</span>
+      <span class="ct">${c.taskCount} tache(s)</span>
+      <button class="del" onclick="deleteCategory(${c.id})" title="Supprimer" aria-label="Supprimer">&times;</button>
+    </div>`).join('');
+}
+
+function fillCategorySelects() {
+  // On preserve la selection courante pour ne pas reinitialiser un filtre
+  // actif quand la liste est rechargee.
+  const options = '<option value="">Aucune</option>' +
+    categories.map(c => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join('');
+
+  const prevForm = $('tCat').value;
+  const prevFilter = $('fCat').value;
+
+  $('tCat').innerHTML = options;
+  $('fCat').innerHTML = '<option value="">Toutes</option>' +
+    categories.map(c => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join('');
+
+  $('tCat').value = prevForm;
+  $('fCat').value = prevFilter;
+}
+
+async function createCategory() {
+  const name = $('cName').value.trim();
+  if (!name) {
+    showMsg('catMsg', 'Le nom est obligatoire');
+    return;
+  }
+  try {
+    await api('/categories', {
+      method: 'POST',
+      body: JSON.stringify({ name, color: $('cColor').value })
+    });
+    $('cName').value = '';
+    showMsg('catMsg', 'Categorie ajoutee', 'ok');
+    await loadCategories();
+  } catch (e) {
+    showMsg('catMsg', e.message);
+  }
+}
+
+async function deleteCategory(id) {
+  if (!confirm('Supprimer cette categorie ? Les taches rattachees seront conservees.')) return;
+  try {
+    await api('/categories/' + id, { method: 'DELETE' });
+    await Promise.all([loadCategories(), loadTasks()]);
+  } catch (e) {
+    showMsg('catMsg', e.message);
+  }
+}
+
+/* ------------------------------ Filtres ----------------------------- */
+
+// La recherche est temporisee : sans ce delai, chaque frappe declencherait
+// une requete, saturant inutilement le serveur.
+$('fSearch').addEventListener('input', () => {
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(() => { page = 0; loadTasks(); }, 350);
+});
+
+['fStatus', 'fPriority', 'fCat'].forEach(id => {
+  $(id).addEventListener('change', () => { page = 0; loadTasks(); });
+});
+
+// Soumission au clavier depuis les champs d'authentification.
+['aEmail', 'aPass', 'rName'].forEach(id => {
+  $(id).addEventListener('keydown', e => { if (e.key === 'Enter') submitAuth(); });
+});
+
+$('tTitle').addEventListener('keydown', e => { if (e.key === 'Enter') createTask(); });
+$('cName').addEventListener('keydown', e => { if (e.key === 'Enter') createCategory(); });
+</script>
+</body>
+</html>

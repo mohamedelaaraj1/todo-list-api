@@ -1,0 +1,40 @@
+# ---- Compilation Maven ----
+target/
+!.mvn/wrapper/maven-wrapper.jar
+.mvn/timing.properties
+
+# ---- Base de donnees H2 ----
+# IMPORTANT : ces fichiers contiennent les donnees locales, y compris les
+# empreintes de mots de passe. Ils ne doivent jamais etre versionnes.
+data/
+*.db
+*.mv.db
+*.trace.db
+*.lock.db
+
+# ---- Environnements de developpement ----
+.idea/
+*.iml
+*.iws
+*.ipr
+.vscode/
+.settings/
+.project
+.classpath
+.factorypath
+
+# ---- Systeme ----
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ---- Journaux ----
+*.log
+logs/
+
+# ---- Secrets ----
+# Ne jamais versionner de fichier contenant des variables d'environnement.
+.env
+.env.local
+*.pem
+*.key

@@ -1,0 +1,33 @@
+# =============================================================================
+# Orchestration locale
+# Auteur : Mohamed EL AARAJ
+#
+# Demarrage :  docker compose up --build
+# Arret     :  docker compose down
+# =============================================================================
+
+services:
+  todo-api:
+    build: .
+    container_name: todo-list-api
+    ports:
+      - "8080:8080"
+    environment:
+      # En production, ce secret doit provenir d'un gestionnaire de secrets
+      # (Docker secrets, Vault, variables d'environnement du fournisseur cloud)
+      # et jamais d'un fichier versionne.
+      APP_JWT_SECRET: ${APP_JWT_SECRET:-secret-de-developpement-local-32-caracteres-min}
+      SPRING_PROFILES_ACTIVE: docker
+    volumes:
+      # Volume nomme : la base H2 survit a la suppression du conteneur.
+      - todo-data:/app/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://localhost:8080/actuator/health"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 40s
+
+volumes:
+  todo-data:
